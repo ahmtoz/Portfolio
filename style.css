@@ -623,6 +623,17 @@ ul.exp-details li {
     align-items: flex-start;
 }
 
+ul.exp-details li a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+ul.exp-details li a:hover,
+ul.exp-details li a:focus-visible {
+    color: var(--text-primary);
+}
+
 ul.exp-details li::before {
     content: "▹";
     color: var(--accent);
