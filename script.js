@@ -1,4 +1,4 @@
-const expLinks = document.querySelectorAll(".experience-list a");
+const expLinks = document.querySelectorAll(".experience-list button");
 const navLinks = document.querySelectorAll('nav ul li a');
 const panels = document.querySelectorAll(".experience-panel");
 const expWrapper = document.querySelector(".experience-content-wrapper");
@@ -10,11 +10,26 @@ const contactForm = document.getElementById('contact-form');
 const submitBtn = document.getElementById('submit-btn');
 const formStatus = document.getElementById('form-status');
 
-expLinks.forEach(link => {
-    const handleExp = (e) => {
-        if (e.type === 'click') e.preventDefault();
+const mobileQuery = window.matchMedia('(max-width: 768px)');
 
-        if (e.type === 'click' && link.classList.contains('active-link')) return;
+const placePanel = (button, panel) => {
+    const target = mobileQuery.matches ? button.closest('li') : expWrapper;
+    if (panel.parentElement === target) return;
+
+    const focused = panel.contains(document.activeElement) ? document.activeElement : null;
+    target.appendChild(panel);
+    if (focused) focused.focus();
+};
+
+const placeActivePanel = () => {
+    const activeButton = document.querySelector('.experience-list button.active-link');
+    if (!activeButton) return;
+    placePanel(activeButton, document.getElementById(activeButton.dataset.target));
+};
+
+expLinks.forEach(link => {
+    const handleExp = () => {
+        if (link.classList.contains('active-link')) return;
 
         const targetId = link.dataset.target;
         const targetPanel = document.getElementById(targetId);
@@ -22,17 +37,13 @@ expLinks.forEach(link => {
         panels.forEach(p => p.classList.remove("active"));
         expLinks.forEach(l => {
             l.classList.remove("active-link");
-            l.setAttribute("aria-selected", "false");
+            l.setAttribute("aria-expanded", "false");
         });
 
         link.classList.add("active-link");
-        link.setAttribute("aria-selected", "true");
+        link.setAttribute("aria-expanded", "true");
 
-        if (window.innerWidth <= 768) {
-            link.closest('li').appendChild(targetPanel);
-        } else {
-            expWrapper.appendChild(targetPanel);
-        }
+        placePanel(link, targetPanel);
 
         targetPanel.classList.add("active");
     };
@@ -40,12 +51,17 @@ expLinks.forEach(link => {
     link.addEventListener("click", handleExp);
 });
 
-hamburger.addEventListener('click', () => {
-    hamburger.classList.toggle('active');
-    navMenu.classList.toggle('active');
+placeActivePanel();
+mobileQuery.addEventListener('change', placeActivePanel);
 
-    const isExpanded = hamburger.classList.contains('active');
-    hamburger.setAttribute('aria-expanded', isExpanded);
+const setMenuOpen = (open) => {
+    hamburger.classList.toggle('active', open);
+    navMenu.classList.toggle('active', open);
+    hamburger.setAttribute('aria-expanded', String(open));
+};
+
+hamburger.addEventListener('click', () => {
+    setMenuOpen(!navMenu.classList.contains('active'));
 });
 
 navLinks.forEach(link => {
@@ -53,10 +69,42 @@ navLinks.forEach(link => {
         navLinks.forEach(l => l.classList.remove('active'));
         this.classList.add('active');
 
-        hamburger.classList.remove('active');
-        navMenu.classList.remove('active');
+        setMenuOpen(false);
     });
 });
+
+document.addEventListener('keydown', (e) => {
+    if (!navMenu.classList.contains('active') || !mobileQuery.matches) return;
+
+    if (e.key === 'Escape') {
+        setMenuOpen(false);
+        hamburger.focus();
+        return;
+    }
+
+    if (e.key !== 'Tab') return;
+
+    const focusable = [hamburger, ...navLinks];
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+    }
+});
+
+mobileQuery.addEventListener('change', (e) => {
+    if (!e.matches) setMenuOpen(false);
+});
+
+const rootEl = document.documentElement;
+const isMotionPaused = () => rootEl.classList.contains('reduce-motion');
+let startHeroAnimation = () => { };
+let stopHeroAnimation = () => { };
 
 const canvas = document.getElementById("hero-canvas");
 if (canvas) {
@@ -115,6 +163,7 @@ if (canvas) {
         canvas.width = window.innerWidth;
         canvas.height = heroSection.offsetHeight;
         glider.y = Math.min(glider.y, canvas.height - 150);
+        if (isMotionPaused()) drawStaticFrame();
     });
 
     function drawStars() {
@@ -331,8 +380,7 @@ if (canvas) {
         ctx.restore();
     }
 
-    function animate() {
-        requestAnimationFrame(animate);
+    function renderFrame() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
         drawStars();
@@ -340,7 +388,65 @@ if (canvas) {
         drawGlider();
     }
 
-    animate();
+    function drawStaticFrame() {
+        if (glider.x < 0) {
+            glider.x = mouse.x = mouse.targetX = canvas.width * 0.2;
+            glider.y = mouse.y = mouse.targetY = canvas.height * 0.35;
+            glider.vx = glider.vy = 0;
+        }
+        renderFrame();
+    }
+
+    let animationId = null;
+
+    function animate() {
+        renderFrame();
+        animationId = requestAnimationFrame(animate);
+    }
+
+    startHeroAnimation = () => {
+        if (animationId === null) animate();
+    };
+
+    stopHeroAnimation = () => {
+        if (animationId !== null) {
+            cancelAnimationFrame(animationId);
+            animationId = null;
+        }
+    };
+
+    if (isMotionPaused()) {
+        drawStaticFrame();
+    } else {
+        startHeroAnimation();
+    }
+}
+
+const motionToggle = document.getElementById('motion-toggle');
+
+const updateMotionToggle = () => {
+    const paused = isMotionPaused();
+    motionToggle.querySelector('.motion-toggle-label').textContent = paused ? 'Play animations' : 'Pause animations';
+    motionToggle.querySelector('i').className = paused ? 'fas fa-play' : 'fas fa-pause';
+};
+
+if (motionToggle) {
+    motionToggle.addEventListener('click', () => {
+        const paused = !isMotionPaused();
+        rootEl.classList.toggle('reduce-motion', paused);
+        try {
+            localStorage.setItem('motion', paused ? 'paused' : 'playing');
+        } catch (e) { }
+
+        if (paused) {
+            stopHeroAnimation();
+        } else {
+            startHeroAnimation();
+        }
+        updateMotionToggle();
+    });
+
+    updateMotionToggle();
 }
 
 const revealElements = document.querySelectorAll('.skill-container, .project-card');
@@ -368,7 +474,7 @@ if (contactForm) {
 
         submitBtn.disabled = true;
         const originalBtnContent = submitBtn.innerHTML;
-        submitBtn.innerHTML = '<span>Sending...</span> <i class="fas fa-spinner fa-spin"></i>';
+        submitBtn.innerHTML = '<span>Sending...</span> <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>';
 
         const formInputs = contactForm.querySelectorAll('input, textarea');
         formInputs.forEach(input => input.disabled = true);
@@ -404,9 +510,10 @@ if (contactForm) {
             .then(data => {
                 if (data.success === "true" || data.success === true) {
                     // Success state
-                    submitBtn.innerHTML = '<span>Message Sent!</span> <i class="fas fa-check-circle"></i>';
+                    submitBtn.innerHTML = '<span>Message Sent!</span> <i class="fas fa-check-circle" aria-hidden="true"></i>';
                     submitBtn.style.backgroundColor = '#43D9AD';
                     submitBtn.style.borderColor = '#43D9AD';
+                    submitBtn.style.color = 'var(--bg-primary)';
 
                     formStatus.textContent = 'Thank you! Your message has been sent successfully.';
                     formStatus.classList.add('success');
@@ -419,9 +526,10 @@ if (contactForm) {
             .catch(error => {
                 console.error("Form submission error:", error);
 
-                submitBtn.innerHTML = '<span>Failed!</span> <i class="fas fa-exclamation-circle"></i>';
+                submitBtn.innerHTML = '<span>Failed!</span> <i class="fas fa-exclamation-circle" aria-hidden="true"></i>';
                 submitBtn.style.backgroundColor = '#E06C75';
                 submitBtn.style.borderColor = '#E06C75';
+                submitBtn.style.color = 'var(--bg-primary)';
 
                 formStatus.textContent = 'Oops! Something went wrong. Please try again later.';
                 formStatus.classList.add('error');
@@ -432,8 +540,11 @@ if (contactForm) {
                     submitBtn.innerHTML = originalBtnContent;
                     submitBtn.style.backgroundColor = '';
                     submitBtn.style.borderColor = '';
+                    submitBtn.style.color = '';
 
                     formInputs.forEach(input => input.disabled = false);
+
+                    if (document.activeElement === document.body) submitBtn.focus();
 
                     setTimeout(() => {
                         formStatus.textContent = '';

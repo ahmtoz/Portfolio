@@ -5,17 +5,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ahmet Faruk ÖZ | Portfolio</title>
+    <script>
+        (function () {
+            var stored = null;
+            try { stored = localStorage.getItem('motion'); } catch (e) { }
+            var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (stored === 'paused' || (stored === null && prefersReduced)) {
+                document.documentElement.classList.add('reduce-motion');
+            }
+        })();
+    </script>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 
 <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <header>
-        <nav>
+        <nav aria-label="Main">
             <div class="nav-logo">
                 <a href="#">Ahmet Faruk ÖZ</a>
             </div>
-            <button class="hamburger" id="hamburger">
+            <button type="button" class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false"
+                aria-controls="nav-menu">
                 <span></span>
                 <span></span>
                 <span></span>
@@ -29,38 +41,36 @@
             </ul>
         </nav>
     </header>
-    <div class="social-sidebar">
+    <aside class="social-sidebar" aria-label="Social links">
         <div class="social-links-wrapper">
-            <a href="https://github.com/ahmtoz" target="_blank" class="social-link" aria-label="GitHub">
-                <i class="fab fa-github"></i>
+            <a href="https://github.com/ahmtoz" target="_blank" class="social-link"
+                aria-label="GitHub (opens in new tab)">
+                <i class="fab fa-github" aria-hidden="true"></i>
             </a>
-            <a href="https://linkedin.com/in/ahmet-faruk-oz" target="_blank" class="social-link" aria-label="LinkedIn">
-                <i class="fab fa-linkedin"></i>
+            <a href="https://linkedin.com/in/ahmet-faruk-oz" target="_blank" class="social-link"
+                aria-label="LinkedIn (opens in new tab)">
+                <i class="fab fa-linkedin" aria-hidden="true"></i>
             </a>
-            <a href="https://codepen.io/Ahmet-Faruk-OZ" target="_blank" class="social-link" aria-label="CodePen">
-                <i class="fab fa-codepen"></i>
+            <a href="https://codepen.io/Ahmet-Faruk-OZ" target="_blank" class="social-link"
+                aria-label="CodePen (opens in new tab)">
+                <i class="fab fa-codepen" aria-hidden="true"></i>
             </a>
-            <a href="mailto:oz.ahmetf@gmail.com" class="social-link" aria-label="Mail">
-                <i class="fas fa-envelope"></i>
+            <a href="mailto:oz.ahmetf@gmail.com" class="social-link" aria-label="Email">
+                <i class="fas fa-envelope" aria-hidden="true"></i>
             </a>
-            <a href="https://medium.com/@oz.ahmetf" target="_blank" class="social-link" aria-label="Medium">
-                <i class="fa-brands fa-medium"></i>
+            <a href="https://medium.com/@oz.ahmetf" target="_blank" class="social-link"
+                aria-label="Medium (opens in new tab)">
+                <i class="fa-brands fa-medium" aria-hidden="true"></i>
             </a>
             <div class="social-line"></div>
         </div>
-    </div>
-    <main>
+    </aside>
+    <main id="main-content">
         <section id="hero-section">
             <canvas id="hero-canvas" class="hero-bg" aria-hidden="true"></canvas>
             <div class="hero-bg-overlay"></div>
 
             <div class="hero-content-centered">
-                <div class="floating-badge badge-1"><span aria-hidden="true">✦</span> Web Accessibility (A11y)
-                </div>
-                <div class="floating-badge badge-2"><span aria-hidden="true">✦</span> Frontend Developer
-                </div>
-                <div class="floating-badge badge-3"><span aria-hidden="true">✦</span> React & TypeScript</div>
-
                 <p class="hero-greeting">Hi, I am Ahmet 👋</p>
                 <h1 class="hero-title-massive">Frontend Developer</h1>
                 <p class="hero-description-centered">I build fast, accessible, and data-driven web applications using
@@ -70,14 +80,25 @@
                     <a class="primary-button glowing-btn" href="#projects-section">View Projects</a>
                     <a class="secondary-button" href="#contact-section">Contact</a>
                 </div>
+
+                <div class="floating-badge badge-1"><span aria-hidden="true">✦</span> Web Accessibility (A11y)
+                </div>
+                <div class="floating-badge badge-2"><span aria-hidden="true">✦</span> Frontend Developer
+                </div>
+                <div class="floating-badge badge-3"><span aria-hidden="true">✦</span> React & TypeScript</div>
             </div>
 
-            <a class="scroll-indicator" href="#about-section">
+            <a class="scroll-indicator" href="#about-section" aria-label="Scroll to about section">
                 <div class="mouse">
                     <div class="wheel"></div>
                 </div>
                 <p>Scroll</p>
             </a>
+
+            <button type="button" class="motion-toggle" id="motion-toggle">
+                <i class="fas fa-pause" aria-hidden="true"></i>
+                <span class="motion-toggle-label">Pause animations</span>
+            </button>
         </section>
         <section id="about-section" class="split-about">
             <div class="about-content">
@@ -103,9 +124,9 @@
                                 usability, and <span class="text-highlight">performance</span>.</p>
 
                             <div class="about-action">
-                                <button class="primary-button glowing-btn"
-                                    onclick="window.open('https://linkedin.com/in/ahmet-faruk-oz', '_blank')">Connect on
-                                    LinkedIn</button>
+                                <a class="primary-button glowing-btn" href="https://linkedin.com/in/ahmet-faruk-oz"
+                                    target="_blank">Connect on LinkedIn<span class="sr-only"> (opens in new
+                                        tab)</span></a>
                             </div>
                         </div>
                     </div>
@@ -116,33 +137,34 @@
             <div class="experince-content">
                 <h2 class="hash-and-line">experience</h2>
                 <div class="experience-content-wrapper">
-                    <ul class="experience-list" role="tablist">
-                        <li>/ MOBILIZ
+                    <ul class="experience-list">
+                        <li><span aria-hidden="true">/ </span>MOBILIZ
                             <ul>
-                                <li><a href="#" data-target="exp-mobiliz-frontend" class="active-link" role="tab"
-                                        aria-selected="true" aria-controls="exp-mobiliz-frontend">/Software
-                                        Design Engineer</a></li>
+                                <li><button type="button" data-target="exp-mobiliz-frontend" class="active-link"
+                                        aria-expanded="true" aria-controls="exp-mobiliz-frontend"><span
+                                            aria-hidden="true">/</span>Software Design Engineer</button></li>
                             </ul>
                         </li>
-                        <li>/ JOTFORM
+                        <li><span aria-hidden="true">/ </span>JOTFORM
                             <ul>
-                                <li><a href="#" data-target="exp-jotform-ui" role="tab" aria-selected="false"
-                                        aria-controls="exp-jotform-ui">/UI
-                                        Developer</a></li>
-                                <li><a href="#" data-target="exp-jotform-intern" role="tab" aria-selected="false"
-                                        aria-controls="exp-jotform-intern">/UI Developer Intern</a>
-                                </li>
+                                <li><button type="button" data-target="exp-jotform-ui" aria-expanded="false"
+                                        aria-controls="exp-jotform-ui"><span aria-hidden="true">/</span>UI
+                                        Developer</button></li>
+                                <li><button type="button" data-target="exp-jotform-intern" aria-expanded="false"
+                                        aria-controls="exp-jotform-intern"><span aria-hidden="true">/</span>UI
+                                        Developer Intern</button></li>
                             </ul>
                         </li>
-                        <li>/ METU (Middle East Technical University)
+                        <li><span aria-hidden="true">/ </span>METU (Middle East Technical University)
                             <ul>
-                                <li><a href="#" data-target="exp-metu" role="tab" aria-selected="false"
-                                        aria-controls="exp-metu">/Student Assistant</a></li>
+                                <li><button type="button" data-target="exp-metu" aria-expanded="false"
+                                        aria-controls="exp-metu"><span aria-hidden="true">/</span>Student
+                                        Assistant</button></li>
                             </ul>
                         </li>
                     </ul>
 
-                    <div class="experience-panel active" id="exp-mobiliz-frontend" role="tabpanel">
+                    <div class="experience-panel active" id="exp-mobiliz-frontend">
                         <h3>Software Design Engineer — Mobiliz</h3>
                         <p class="exp-date">Jul 2026 – Dec 2026</p>
                         <ul class="exp-details">
@@ -159,7 +181,7 @@
                         </ul>
                     </div>
 
-                    <div class="experience-panel" id="exp-jotform-ui" role="tabpanel">
+                    <div class="experience-panel" id="exp-jotform-ui">
                         <h3>UI Developer — Jotform</h3>
                         <p class="exp-date">Nov 2025 – May 2026</p>
                         <ul class="exp-details">
@@ -177,12 +199,13 @@
                         </ul>
                     </div>
 
-                    <div class="experience-panel" id="exp-jotform-intern" role="tabpanel">
+                    <div class="experience-panel" id="exp-jotform-intern">
                         <h3>UI Developer Intern — Jotform</h3>
                         <p class="exp-date">Aug 2025 – Sep 2025</p>
                         <ul class="exp-details">
                             <li><span>Built a <a href="https://www.jotform.com/website-widgets/flipbook/"
-                                        target="_blank" rel="noopener">Flipbook Widget</a> (322 uses as of Dec 2026) for
+                                        target="_blank" rel="noopener">Flipbook Widget<span class="sr-only"> (opens in new
+                                            tab)</span></a> (322 uses as of Dec 2026) for
                                     document presentation with a team of interns; now live in Jotform Website Widgets,
                                     with its structure reused for other widgets.</span></li>
                             <li>Designed and implemented UI components using React, JavaScript (ES6+), and
@@ -194,7 +217,7 @@
                         </ul>
                     </div>
 
-                    <div class="experience-panel" id="exp-metu" role="tabpanel">
+                    <div class="experience-panel" id="exp-metu">
                         <h3>Student Assistant — Middle East Technical University</h3>
                         <p class="exp-date">Sep 2024 – Jun 2025</p>
                         <ul class="exp-details">
@@ -215,7 +238,7 @@
             <div class="skills-wrapper bento-grid">
                 <div class="skill-container bento-large">
                     <div class="skill-header">
-                        <i class="fas fa-code"></i>
+                        <i class="fas fa-code" aria-hidden="true"></i>
                         <h3>Core Web Technologies</h3>
                     </div>
                     <div class="skill-tags">
@@ -231,7 +254,7 @@
 
                 <div class="skill-container bento-small">
                     <div class="skill-header">
-                        <i class="fas fa-terminal"></i>
+                        <i class="fas fa-terminal" aria-hidden="true"></i>
                         <h3>Tools & Workflow</h3>
                     </div>
                     <div class="skill-tags">
@@ -243,7 +266,7 @@
 
                 <div class="skill-container bento-medium">
                     <div class="skill-header">
-                        <i class="fas fa-universal-access"></i>
+                        <i class="fas fa-universal-access" aria-hidden="true"></i>
                         <h3>Architecture & Principles</h3>
                     </div>
                     <div class="skill-tags">
@@ -256,7 +279,7 @@
 
                 <div class="skill-container bento-medium">
                     <div class="skill-header">
-                        <i class="fas fa-brain"></i>
+                        <i class="fas fa-brain" aria-hidden="true"></i>
                         <h3>Background & Interests</h3>
                     </div>
                     <div class="skill-tags">
@@ -271,16 +294,17 @@
             <div class="projects-wrapper">
                 <div class="project-card">
                     <div class="project-image">
-                        <img src="./images/hezarfapp.png" alt="HezarfApp">
+                        <img src="./images/hezarfapp.png" alt="HezarfApp screen with a stopwatch above a dashboard of per-label timers, a time distribution chart and a performance radar chart">
                         <div class="project-overlay">
                             <div class="project-links">
                                 <a href="https://github.com/ahmtoz/HezarfApp" target="_blank"
-                                    aria-label="GitHub Repository" title="Source Code">
-                                    <i class="fab fa-github"></i>
+                                    aria-label="HezarfApp source code on GitHub (opens in new tab)" title="Source Code">
+                                    <i class="fab fa-github" aria-hidden="true"></i>
                                 </a>
-                                <a href="https://hezarf-app.vercel.app/" target="_blank" aria-label="Live Demo"
+                                <a href="https://hezarf-app.vercel.app/" target="_blank"
+                                    aria-label="HezarfApp live demo (opens in new tab)"
                                     title="Live Demo">
-                                    <i class="fas fa-external-link-alt"></i>
+                                    <i class="fas fa-external-link-alt" aria-hidden="true"></i>
                                 </a>
                             </div>
                         </div>
@@ -298,16 +322,17 @@
 
                 <div class="project-card">
                     <div class="project-image">
-                        <img src="./images/easeo.png" alt="Accextension">
+                        <img src="./images/easeo.png" alt="Accextension landing page with the headline &quot;Unlock the Web's Full Potential&quot;">
                         <div class="project-overlay">
                             <div class="project-links">
                                 <a href="https://github.com/ahmtoz/Accextension" target="_blank"
-                                    aria-label="GitHub Repository" title="Source Code">
-                                    <i class="fab fa-github"></i>
+                                    aria-label="Accextension source code on GitHub (opens in new tab)" title="Source Code">
+                                    <i class="fab fa-github" aria-hidden="true"></i>
                                 </a>
-                                <a href="https://ahmtoz.github.io/Accextension/" target="_blank" aria-label="Live Demo"
+                                <a href="https://ahmtoz.github.io/Accextension/" target="_blank"
+                                    aria-label="Accextension live demo (opens in new tab)"
                                     title="Live Demo">
-                                    <i class="fas fa-external-link-alt"></i>
+                                    <i class="fas fa-external-link-alt" aria-hidden="true"></i>
                                 </a>
                             </div>
                         </div>
@@ -325,16 +350,17 @@
 
                 <div class="project-card">
                     <div class="project-image">
-                        <img src="./images/translation.png" alt="Translation App">
+                        <img src="./images/translation.png" alt="Translation App interface with language selectors, a text input and a translation output field">
                         <div class="project-overlay">
                             <div class="project-links">
                                 <a href="https://github.com/ahmtoz/React-Translation-App" target="_blank"
-                                    aria-label="GitHub Repository" title="Source Code">
-                                    <i class="fab fa-github"></i>
+                                    aria-label="Translation App source code on GitHub (opens in new tab)" title="Source Code">
+                                    <i class="fab fa-github" aria-hidden="true"></i>
                                 </a>
-                                <a href="https://translaterapp.vercel.app/" target="_blank" aria-label="Live Demo"
+                                <a href="https://translaterapp.vercel.app/" target="_blank"
+                                    aria-label="Translation App live demo (opens in new tab)"
                                     title="Live Demo">
-                                    <i class="fas fa-external-link-alt"></i>
+                                    <i class="fas fa-external-link-alt" aria-hidden="true"></i>
                                 </a>
                             </div>
                         </div>
@@ -351,16 +377,17 @@
 
                 <div class="project-card">
                     <div class="project-image">
-                        <img src="./images/dingo-qrmenu.png" alt="Dingo QR Menu">
+                        <img src="./images/dingo-qrmenu.png" alt="Dingo QR Menu home screen with four menu categories: main dishes, cold drinks, toasts and wraps, hot drinks">
                         <div class="project-overlay">
                             <div class="project-links">
                                 <a href="https://github.com/ahmtoz/dingo-qrmenu" target="_blank"
-                                    aria-label="GitHub Repository" title="Source Code">
-                                    <i class="fab fa-github"></i>
+                                    aria-label="Dingo QR Menu source code on GitHub (opens in new tab)" title="Source Code">
+                                    <i class="fab fa-github" aria-hidden="true"></i>
                                 </a>
-                                <a href="https://dingomenu.vercel.app" target="_blank" aria-label="Live Demo"
+                                <a href="https://dingomenu.vercel.app" target="_blank"
+                                    aria-label="Dingo QR Menu live demo (opens in new tab)"
                                     title="Live Demo">
-                                    <i class="fas fa-external-link-alt"></i>
+                                    <i class="fas fa-external-link-alt" aria-hidden="true"></i>
                                 </a>
                             </div>
                         </div>
@@ -377,12 +404,12 @@
 
                 <div class="project-card">
                     <div class="project-image">
-                        <img src="./images/ıspı.jpeg" alt="ISPI Global">
+                        <img src="./images/ıspı.jpeg" alt="Attendance badge from the ISPI 2025 Performance Improvement Conference in Jacksonville, Florida">
                         <div class="project-overlay">
                             <div class="project-links">
                                 <a href="https://linkedin.com/in/ahmet-faruk-oz" target="_blank"
-                                    aria-label="View Case Study" title="Case Study Details">
-                                    <i class="fas fa-info-circle"></i>
+                                    aria-label="ISPI case study details on LinkedIn (opens in new tab)" title="Case Study Details">
+                                    <i class="fas fa-info-circle" aria-hidden="true"></i>
                                 </a>
                             </div>
                         </div>
@@ -399,12 +426,12 @@
 
                 <div class="project-card">
                     <div class="project-image">
-                        <img src="./images/tubitak.jpeg" alt="TÜBİTAK">
+                        <img src="./images/tubitak.jpeg" alt="Slide from the gamified learning module explaining the components of reinforcement learning, with a progress path at the top">
                         <div class="project-overlay">
                             <div class="project-links">
                                 <a href="https://linkedin.com/in/ahmet-faruk-oz" target="_blank"
-                                    aria-label="View Research Details" title="Research Details">
-                                    <i class="fas fa-info-circle"></i>
+                                    aria-label="TÜBİTAK research details on LinkedIn (opens in new tab)" title="Research Details">
+                                    <i class="fas fa-info-circle" aria-hidden="true"></i>
                                 </a>
                             </div>
                         </div>
@@ -421,12 +448,12 @@
 
                 <div class="project-card">
                     <div class="project-image">
-                        <img src="./images/role-play-game.png" alt="The Kingkiller Chronicle RPG">
+                        <img src="./images/role-play-game.png" alt="Kingkiller RPG game screen showing XP, health and gold stats with three action buttons">
                         <div class="project-overlay">
                             <div class="project-links">
                                 <a href="https://github.com/ahmtoz/role-play-game" target="_blank"
-                                    aria-label="GitHub Repository" title="Source Code">
-                                    <i class="fab fa-github"></i>
+                                    aria-label="Kingkiller RPG source code on GitHub (opens in new tab)" title="Source Code">
+                                    <i class="fab fa-github" aria-hidden="true"></i>
                                 </a>
                             </div>
                         </div>
@@ -451,7 +478,7 @@
                         <p>I’m always open to new opportunities, collaborations, or learning experiences.</p>
                         <ul>
                             <li>Email: <a href="mailto:oz.ahmetf@gmail.com">oz.ahmetf@gmail.com</a></li>
-                            <li>Phone: +90 545 403 6979</li>
+                            <li>Phone: <a href="tel:+905454036979">+90 545 403 6979</a></li>
                             <li>Location: Ankara, Türkiye</li>
                         </ul>
                     </div>
@@ -460,19 +487,23 @@
                         <p>Find me here</p>
 
                         <a href="https://github.com/ahmtoz" target="_blank" class="link">
-                            <i class="fab fa-github"></i> <span>github</span>
+                            <i class="fab fa-github" aria-hidden="true"></i> <span>github</span>
+                            <span class="sr-only">(opens in new tab)</span>
                         </a>
 
                         <a href="https://linkedin.com/in/ahmet-faruk-oz" target="_blank" class="link">
-                            <i class="fab fa-linkedin"></i> <span>linkedin</span>
+                            <i class="fab fa-linkedin" aria-hidden="true"></i> <span>linkedin</span>
+                            <span class="sr-only">(opens in new tab)</span>
                         </a>
 
                         <a href="https://codepen.io/Ahmet-Faruk-OZ" target="_blank" class="link">
-                            <i class="fab fa-codepen"></i> <span>codepen</span>
+                            <i class="fab fa-codepen" aria-hidden="true"></i> <span>codepen</span>
+                            <span class="sr-only">(opens in new tab)</span>
                         </a>
 
                         <a href="https://medium.com/@oz.ahmetf" target="_blank" class="link">
-                            <i class="fa-brands fa-medium"></i> <span>medium</span>
+                            <i class="fa-brands fa-medium" aria-hidden="true"></i> <span>medium</span>
+                            <span class="sr-only">(opens in new tab)</span>
                         </a>
                     </div>
                 </div>
@@ -480,12 +511,13 @@
                 <form class="contact-form" id="contact-form">
                     <div class="form-group">
                         <label for="name">Name</label>
-                        <input type="text" id="name" name="name" placeholder="ahmet" required>
+                        <input type="text" id="name" name="name" placeholder="ahmet" autocomplete="name" required>
                     </div>
 
                     <div class="form-group">
                         <label for="email">Email</label>
-                        <input type="email" id="email" name="email" placeholder="ahmet@email.com" required>
+                        <input type="email" id="email" name="email" placeholder="ahmet@email.com" autocomplete="email"
+                            required>
                     </div>
 
                     <div class="form-group">
@@ -501,44 +533,45 @@
 
                     <button type="submit" class="primary-button glowing-btn" id="submit-btn">
                         <span>Send Message</span>
-                        <i class="fas fa-paper-plane" style="margin-left: 8px;"></i>
+                        <i class="fas fa-paper-plane" aria-hidden="true" style="margin-left: 8px;"></i>
                     </button>
-                    <div id="form-status" class="form-status" aria-live="polite"></div>
+                    <div id="form-status" class="form-status" role="status" aria-live="polite"></div>
                 </form>
             </div>
         </section>
-        <footer>
-            <div class="footer-info-wrapper">
-                <div class="footer-info-container">
-                    <p>Ahmet Faruk ÖZ</p>
-                    <p>Frontend & UI Developer</p>
-                </div>
-                <div class="footer-media-container">
-                    <p>Media</p>
-                    <div class="footer-links-container">
-                        <a href="https://github.com/ahmtoz" target="_blank" aria-label="GitHub">
-                            <i class="fab fa-github"></i>
-                        </a>
-
-                        <a href="https://linkedin.com/in/ahmet-faruk-oz" target="_blank" aria-label="LinkedIn">
-                            <i class="fab fa-linkedin"></i>
-                        </a>
-
-                        <a href="mailto:oz.ahmetf@gmail.com" aria-label="Email">
-                            <i class="fas fa-envelope"></i>
-                        </a>
-
-                        <a href="https://medium.com/@oz.ahmetf" target="_blank" aria-label="Medium">
-                            <i class="fa-brands fa-medium"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <div class="footer-copyright-container">
-                <p>© Copyright 2026. Made by Ahmet Faruk ÖZ</p>
-            </div>
-        </footer>
     </main>
+    <footer>
+        <div class="footer-info-wrapper">
+            <div class="footer-info-container">
+                <p>Ahmet Faruk ÖZ</p>
+                <p>Frontend & UI Developer</p>
+            </div>
+            <div class="footer-media-container">
+                <p>Media</p>
+                <div class="footer-links-container">
+                    <a href="https://github.com/ahmtoz" target="_blank" aria-label="GitHub (opens in new tab)">
+                        <i class="fab fa-github" aria-hidden="true"></i>
+                    </a>
+
+                    <a href="https://linkedin.com/in/ahmet-faruk-oz" target="_blank"
+                        aria-label="LinkedIn (opens in new tab)">
+                        <i class="fab fa-linkedin" aria-hidden="true"></i>
+                    </a>
+
+                    <a href="mailto:oz.ahmetf@gmail.com" aria-label="Email">
+                        <i class="fas fa-envelope" aria-hidden="true"></i>
+                    </a>
+
+                    <a href="https://medium.com/@oz.ahmetf" target="_blank" aria-label="Medium (opens in new tab)">
+                        <i class="fa-brands fa-medium" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-copyright-container">
+            <p>© Copyright 2026. Made by Ahmet Faruk ÖZ</p>
+        </div>
+    </footer>
 
     <script src="script.js"></script>
 </body>
