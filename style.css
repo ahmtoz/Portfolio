@@ -1735,12 +1735,7 @@ footer {
     }
 
     .contact-container {
-        grid-template-columns: 1fr;
-        gap: 2rem;
-    }
-
-    .contact-container {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 3rem;
     }
 
@@ -1775,6 +1770,10 @@ footer {
 
     .projects-wrapper {
         grid-template-columns: 1fr;
+    }
+
+    .contact-form {
+        padding: 1.5rem;
     }
 
     .motion-toggle {
